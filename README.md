@@ -89,13 +89,13 @@ That is 33,334 times less work. It is **not** 33,334 times faster: measured wall
 
 **Traversal does not care how big the database is.** The multi-hop query from the handbook returns 33 engineers in 150 database accesses against 75,500 nodes. The same query against the fourteen-node teaching set costs 25. The graph is 5,000 times larger and the query is unchanged.
 
-**Bound your variable length paths.** Each extra pair of hops roughly triples both the reach and the work:
+**Bound your variable length paths.** Starting from the most depended-upon service, reach grows 16 times between two hops and six, and the work grows 22 times:
 
 | Bound | Services reached | Database accesses |
 |---|---|---|
-| `*1..2` | 3 | 49 |
-| `*1..4` | 9 | 155 |
-| `*1..6` | 27 | 438 |
+| `*1..2` | 30 | 290 |
+| `*1..4` | 133 | 1,620 |
+| `*1..6` | 481 | 6,388 |
 
 ## A note on Community versus Enterprise
 
