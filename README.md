@@ -113,7 +113,7 @@ Everything in this repository uses only `IS UNIQUE`, so all of it runs on Commun
 I write and record about system design and data infrastructure:
 
 - **[systemdesign.academy](https://systemdesign.academy)** for the full interactive course
-- **[Total Technology Zone](https://www.youtube.com/@totaltechnologyzonne)** on YouTube, including a Neo4j with Python series
+- **[Total Technology Zonne](https://www.youtube.com/@totaltechnologyzonne)** on YouTube, including a Neo4j with Python series
 
 ## License
 
