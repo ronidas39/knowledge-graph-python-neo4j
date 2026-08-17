@@ -94,8 +94,14 @@ def main():
         print(f"   ratio                 : {one_at_a_time/max(unwind,0.01):8.0f}x faster\n")
 
         # ── 3. the multi-hop query on a real graph ───────────────────────
+        # ⚠ PICK THE START NODE DETERMINISTICALLY. This used to be `LIMIT 1`
+        # with no ORDER BY, which returns whichever node the storage engine
+        # happens to hand back first. That is not stable across reloads, so two
+        # people running this got different answers from the same dataset. A
+        # fresh-clone test caught it: section 4 returned 3, 9 and 27 services on
+        # one machine and 0, 0, 0 on the next.
         print("3. THE MULTI-HOP QUERY")
-        ref = q(d, "MATCH (i:Incident) RETURN i.ref AS r LIMIT 1")[0][0]["r"]
+        ref = q(d, "MATCH (i:Incident) RETURN i.ref AS r ORDER BY r LIMIT 1")[0][0]["r"]
         MULTI = """MATCH (i:Incident {ref:$ref})-[:AFFECTS]->(:Service)<-[:OWNS]-(e:Engineer)
                    RETURN DISTINCT e.name AS name"""
         rows_out = len(q(d, MULTI, ref=ref)[0])
@@ -105,7 +111,13 @@ def main():
 
         # ── 4. bounded versus unbounded variable length ──────────────────
         print("4. VARIABLE LENGTH PATH, BOUNDED VERSUS UNBOUNDED")
-        svc = q(d, "MATCH (s:Service) RETURN s.name AS n LIMIT 1")[0][0]["n"]
+        # Start from the most depended-upon service, chosen deterministically:
+        # an arbitrary service may have no incoming DEPENDS_ON at all, in which
+        # case every bound reaches nothing and the demonstration shows nothing.
+        # Ties broken by name so the choice is identical on every machine.
+        svc = q(d, """MATCH (s:Service)<-[:DEPENDS_ON]-()
+                      WITH s, count(*) AS c
+                      RETURN s.name AS n ORDER BY c DESC, n ASC LIMIT 1""")[0][0]["n"]
         for bound in ("1..2", "1..4", "1..6"):
             cy = f"MATCH (s:Service {{name:$n}})<-[:DEPENDS_ON*{bound}]-(x:Service) RETURN count(DISTINCT x) AS c"
             reached = q(d, cy, n=svc)[0][0]["c"]
